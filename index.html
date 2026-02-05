@@ -1,0 +1,2307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Axis Care</title>
+
+  <!-- PDF (opcional). Funciona offline depois que você embutir localmente -->
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#F9FAFB;
+      --card:#FFFFFF;
+      --ink:#1F2937;
+      --muted:#6B7280;
+      --line:#E5E7EB;
+      --accent:#2563EB;
+      --accent2:#EAF0FF;
+
+      --radius:14px;
+      --shadow: 0 10px 30px rgba(31,41,55,.08);
+      --shadow2: 0 8px 18px rgba(31,41,55,.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background: radial-gradient(1100px 500px at 70% -10%, #EEF3FF 0%, rgba(238,243,255,0) 60%),
+                  radial-gradient(900px 450px at 15% -10%, #F1FAFF 0%, rgba(241,250,255,0) 55%),
+                  var(--bg);
+      color:var(--ink);
+    }
+    a{ color:inherit; text-decoration:none; }
+    button, input, select, textarea{ font: inherit; }
+    .hidden{ display:none !important; }
+
+    /* Layout */
+    .app{ display:flex; height:100vh; }
+    .sidebar{
+      width:280px; min-width:280px;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid var(--line);
+      padding:18px 14px;
+      display:flex; flex-direction:column; gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      padding:12px 12px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFF 100%);
+      border:1px solid var(--line);
+      box-shadow: var(--shadow2);
+    }
+    .logoA{
+      width:42px; height:42px; border-radius:12px;
+      background: radial-gradient(24px 24px at 30% 30%, #6EA8FF 0%, #2563EB 55%, #1D4ED8 100%);
+      position:relative;
+      overflow:hidden;
+    }
+    /* "A" elegante - surpresa: aqui só um placeholder clean (você pode trocar depois) */
+    .logoA::after{
+      content:"A";
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800;
+      color:#fff;
+      letter-spacing:.5px;
+      font-size:22px;
+      opacity:.95;
+    }
+    .brand h1{ margin:0; font-size:16px; letter-spacing:.6px; }
+    .brand p{ margin:2px 0 0; font-size:12px; color:var(--muted); }
+
+    .nav{
+      display:flex; flex-direction:column; gap:6px;
+      padding:6px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.75);
+    }
+    .nav button{
+      width:100%;
+      border:1px solid transparent;
+      background:transparent;
+      text-align:left;
+      padding:11px 12px;
+      border-radius: 12px;
+      display:flex; align-items:center; justify-content:space-between;
+      color:var(--ink);
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .nav button:hover{
+      background: var(--accent2);
+      border-color:#D7E4FF;
+    }
+    .nav button.active{
+      background: linear-gradient(180deg, #F0F6FF 0%, #EAF0FF 100%);
+      border-color:#D7E4FF;
+      box-shadow: inset 0 0 0 1px rgba(37,99,235,.08);
+    }
+    .nav .badge{
+      font-size:12px;
+      color:var(--muted);
+      font-family: var(--mono);
+    }
+
+    .sideFooter{
+      margin-top:auto;
+      padding:10px 10px 0;
+      color:var(--muted);
+      font-size:12px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+
+    .main{
+      flex:1;
+      padding:18px 18px 24px;
+      overflow:auto;
+    }
+    .topbar{
+      display:flex; align-items:center; gap:12px; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .topbar .left{
+      display:flex; align-items:center; gap:10px;
+    }
+    .search{
+      display:flex; gap:10px; align-items:center;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.7);
+      border-radius: 999px;
+      padding:8px 12px;
+      min-width: 360px;
+      box-shadow: var(--shadow2);
+    }
+    .search input{
+      border:none; outline:none; background:transparent; width:100%;
+    }
+    .pill{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.7);
+      border-radius: 999px;
+      padding:8px 12px;
+      box-shadow: var(--shadow2);
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+    }
+    .card{
+      background: rgba(255,255,255,.86);
+      backdrop-filter: blur(10px);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size:14px;
+      color:#0f172a;
+      letter-spacing:.2px;
+    }
+    .muted{ color:var(--muted); }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .row > *{ flex: 1; min-width: 160px; }
+    .row.tight > *{ min-width: 120px; }
+    .field{
+      display:flex; flex-direction:column; gap:6px;
+      margin-bottom:10px;
+    }
+    .field label{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .field input, .field select, .field textarea{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.9);
+      border-radius: 12px;
+      padding:10px 12px;
+      outline:none;
+    }
+    .field textarea{ min-height:90px; resize:vertical; }
+    .btn{
+      border:1px solid transparent;
+      background: var(--accent);
+      color:#fff;
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(37,99,235,.18);
+      transition: .15s ease;
+      font-weight:600;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn.secondary{
+      background: rgba(255,255,255,.85);
+      color:var(--ink);
+      border-color: var(--line);
+      box-shadow: var(--shadow2);
+      font-weight:600;
+    }
+    .btn.ghost{
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow:none;
+    }
+    .btn.danger{
+      background:#DC2626;
+      box-shadow: 0 10px 22px rgba(220,38,38,.14);
+    }
+    .btn.small{
+      padding:8px 10px;
+      font-size:13px;
+      border-radius: 10px;
+      box-shadow:none;
+    }
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.85);
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      font-size:13px;
+      vertical-align:top;
+    }
+    .table th{
+      color:var(--muted);
+      font-weight:600;
+      background: rgba(249,250,251,.7);
+      text-align:left;
+    }
+    .table tr:last-child td{ border-bottom:none; }
+    .mini{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:4px 8px;
+      border-radius: 999px;
+      border:1px solid #D7E4FF;
+      background: #EFF6FF;
+      color:#1D4ED8;
+      font-size:12px;
+      font-weight:600;
+      white-space:nowrap;
+    }
+
+    /* Splash / Entrada */
+    .splash{
+      position:fixed; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      padding:22px;
+      z-index:9999;
+      background:
+        radial-gradient(900px 420px at 70% 0%, #EAF0FF 0%, rgba(234,240,255,0) 60%),
+        radial-gradient(800px 380px at 20% 0%, #F1FAFF 0%, rgba(241,250,255,0) 55%),
+        var(--bg);
+    }
+    .splashCard{
+      width:min(520px, 92vw);
+      background: rgba(255,255,255,.9);
+      border:1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding:22px;
+      text-align:center;
+    }
+    .splashLogo{
+      width:78px; height:78px;
+      margin:0 auto 10px;
+      border-radius: 22px;
+      background: radial-gradient(36px 36px at 30% 30%, #6EA8FF 0%, #2563EB 55%, #1D4ED8 100%);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff;
+      font-weight:900;
+      font-size:34px;
+      letter-spacing:.5px;
+    }
+    .splashTitle{
+      margin:0;
+      letter-spacing: 1px;
+      font-size:18px;
+    }
+    .splashSub{ margin:6px 0 0; color:var(--muted); font-size:13px; }
+    .splashActions{
+      margin-top:16px;
+      display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    }
+
+    /* Agenda - calendário */
+    .calHead{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .calGrid{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap:8px;
+    }
+    .dow{
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+      padding:6px 0;
+    }
+    .dayCell{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.85);
+      border-radius: 14px;
+      min-height:92px;
+      padding:8px;
+      cursor:pointer;
+      transition:.12s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .dayCell:hover{ box-shadow: var(--shadow2); transform: translateY(-1px); }
+    .dayNum{ font-size:12px; color:var(--muted); font-family: var(--mono); }
+    .dayDots{ display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
+    .dot{
+      width:8px; height:8px; border-radius:999px;
+      background: var(--accent);
+      opacity:.9;
+    }
+    .dot.missed{ background:#DC2626; }
+    .dot.done{ background:#16A34A; }
+    .dot.conf{ background:#F59E0B; }
+
+    /* Modal */
+    .modalBack{
+      position:fixed; inset:0;
+      background: rgba(15,23,42,.35);
+      display:flex; align-items:center; justify-content:center;
+      padding:18px;
+      z-index:9998;
+    }
+    .modal{
+      width:min(820px, 96vw);
+      max-height: 90vh;
+      overflow:auto;
+      background: rgba(255,255,255,.95);
+      border:1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .modalTop{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      margin-bottom:8px;
+    }
+    .modalTop h3{ margin:0; font-size:14px; }
+    .hr{ height:1px; background: var(--line); margin:10px 0; }
+
+    /* Assinatura */
+    .sigWrap{
+      border:1px dashed #C7D2FE;
+      background: #F8FAFF;
+      border-radius: 14px;
+      padding:10px;
+    }
+    canvas.sig{
+      width:100%;
+      height:140px;
+      border-radius:12px;
+      background:#fff;
+      border:1px solid var(--line);
+      touch-action: none;
+      display:block;
+    }
+    .sigActions{ display:flex; gap:8px; margin-top:8px; justify-content:flex-end; flex-wrap:wrap; }
+
+    /* Documento preview */
+    .docActions{
+      display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:10px;
+    }
+
+    /* Impressão: páginas A4 com borda e cabeçalho/rodapé repetidos */
+    .printStage{
+      background:#fff;
+      padding:14px;
+      border-radius: 18px;
+      border:1px solid var(--line);
+    }
+    .page{
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 10mm;
+      background:#fff;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      overflow:hidden;
+      position:relative;
+      box-shadow: 0 6px 16px rgba(31,41,55,.08);
+    }
+    .pageInner{
+      padding: 12mm 12mm 14mm 12mm;
+      min-height: 297mm;
+      position:relative;
+    }
+    .pageHeader{
+      border-bottom:1px solid #E5E7EB;
+      padding-bottom:6mm;
+      margin-bottom:6mm;
+      display:flex; gap:10px; justify-content:space-between; align-items:flex-start;
+    }
+    .headLeft{ display:flex; gap:10px; align-items:flex-start; }
+    .docLogo{
+      width: 14mm; height:14mm;
+      border-radius: 5mm;
+      background: radial-gradient(8mm 8mm at 30% 30%, #6EA8FF 0%, #2563EB 55%, #1D4ED8 100%);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-weight:900; font-size: 6mm;
+      flex:0 0 auto;
+    }
+    .profBlock{
+      line-height:1.25;
+      font-size: 10.5pt;
+      color:#111827;
+    }
+    .profBlock .mut{ color:#4B5563; font-size: 9.5pt; }
+    .docMeta{
+      text-align:right;
+      font-size: 9.5pt;
+      color:#374151;
+      line-height:1.2;
+      min-width: 55mm;
+    }
+    .docTitle{
+      font-size: 16pt;
+      letter-spacing:.4px;
+      font-weight:800;
+      color:#0F172A;
+      margin:0 0 2mm;
+    }
+    .patientLine{
+      margin-top:2mm;
+      padding:2.5mm 3mm;
+      border:1px solid #E5E7EB;
+      border-radius: 6px;
+      background:#FAFBFF;
+      font-size: 10.5pt;
+      color:#111827;
+    }
+    .patientLine b{ color:#0F172A; }
+    .pageBody{
+      font-size: 11pt;
+      line-height:1.45;
+      color:#111827;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .pageFooter{
+      position:absolute;
+      left:12mm; right:12mm;
+      bottom:10mm;
+      border-top:1px solid #E5E7EB;
+      padding-top:4mm;
+      font-size: 9.5pt;
+      color:#374151;
+      display:flex; gap:10px; justify-content:space-between; align-items:flex-end;
+    }
+    .footLeft{ max-width: 150mm; }
+    .footRight{ font-family: var(--mono); color:#6B7280; }
+
+    .sigBlock{
+      margin-top:10mm;
+      display:flex; gap:12mm; flex-wrap:wrap;
+      align-items:flex-end;
+    }
+    .sigBox{
+      flex: 1;
+      min-width: 70mm;
+      max-width: 95mm;
+    }
+    .sigImg{
+      width:100%;
+      height: 24mm;
+      border-bottom: 1px solid #111827;
+      display:flex; align-items:flex-end; justify-content:center;
+      padding-bottom:1mm;
+      margin-bottom:2mm;
+    }
+    .sigImg img{ max-height: 24mm; max-width: 100%; object-fit:contain; }
+    .sigLabel{
+      font-size: 9.5pt;
+      color:#374151;
+      line-height:1.2;
+    }
+
+    /* Print rules */
+    @media print{
+      body{ background:#fff; }
+      .sidebar, .topbar, .noPrint{ display:none !important; }
+      .main{ padding:0 !important; }
+      .card{ box-shadow:none !important; border:none !important; background:#fff !important; }
+      .printStage{ border:none !important; padding:0 !important; }
+      .page{ box-shadow:none !important; border-radius:0 !important; margin:0 !important; border: 1px solid #D1D5DB !important; }
+      @page{ size:A4; margin: 10mm; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Splash / Entrada -->
+  <div id="splash" class="splash">
+    <div class="splashCard">
+      <div class="splashLogo">A</div>
+      <h2 class="splashTitle">AXIS CARE</h2>
+      <p class="splashSub">Sistema de atendimento clínico</p>
+
+      <div class="hr"></div>
+
+      <div class="row tight">
+        <div class="field" style="margin:0; flex:1; min-width:220px;">
+          <label>Senha (opcional)</label>
+          <input id="pinInput" placeholder="Se quiser, defina um PIN nas Configurações" />
+        </div>
+      </div>
+
+      <div class="splashActions">
+        <button class="btn" id="enterBtn">Entrar no sistema</button>
+        <button class="btn secondary" id="setupBtn">Configurar profissional</button>
+      </div>
+
+      <p class="mini" style="margin:12px 0 0;">
+        Tudo roda localmente. Documentos sem textos desnecessários.
+      </p>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar noPrint">
+      <div class="brand">
+        <div class="logoA" aria-hidden="true"></div>
+        <div>
+          <h1>AXIS CARE</h1>
+          <p id="profQuick" class="muted">Sem profissional configurado</p>
+        </div>
+      </div>
+
+      <div class="nav" id="nav">
+        <button data-view="dashboard" class="active"><span>Visão geral</span><span class="badge">Home</span></button>
+        <button data-view="agenda"><span>Agenda</span><span class="badge">Calendário</span></button>
+        <button data-view="patients"><span>Pacientes</span><span class="badge">Cadastro</span></button>
+        <button data-view="care"><span>Atendimento (SOAP)</span><span class="badge">Prontuário</span></button>
+        <button data-view="docs"><span>Documentos</span><span class="badge">PDF/Print</span></button>
+        <button data-view="settings"><span>Configurações</span><span class="badge">Profissional</span></button>
+      </div>
+
+      <div class="sideFooter">
+        <span class="mini">Offline-first</span>
+        <span class="mini" id="yearNow"></span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar noPrint">
+        <div class="left">
+          <div class="search">
+            <span class="mini">Buscar</span>
+            <input id="globalSearch" placeholder="Paciente, telefone, observação..." />
+          </div>
+          <span class="pill" id="statusPill">Pronto</span>
+        </div>
+
+        <div class="row tight" style="justify-content:flex-end; gap:10px;">
+          <button class="btn secondary" id="backupBtn">Exportar backup</button>
+          <button class="btn secondary" id="restoreBtn">Importar backup</button>
+          <input id="restoreFile" type="file" accept="application/json" class="hidden" />
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <div class="grid">
+          <div class="card">
+            <h2>Comece por aqui</h2>
+            <p class="muted" style="margin-top:0;">
+              Cadastre o profissional, crie pacientes, agende e evolua cada consulta no método SOAP.
+              Documentos são gerados com cabeçalho/rodapé repetidos por página e borda intacta.
+            </p>
+            <div class="row">
+              <button class="btn" onclick="App.go('settings')">Configurar profissional</button>
+              <button class="btn secondary" onclick="App.go('patients')">Cadastrar paciente</button>
+              <button class="btn secondary" onclick="App.go('agenda')">Agendar consulta</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Resumo rápido</h2>
+            <div class="row tight">
+              <div class="card" style="box-shadow:none; margin:0; padding:12px;">
+                <div class="mini">Pacientes</div>
+                <div style="font-size:22px; font-weight:800;" id="kpiPatients">0</div>
+              </div>
+              <div class="card" style="box-shadow:none; margin:0; padding:12px;">
+                <div class="mini">Consultas (SOAP)</div>
+                <div style="font-size:22px; font-weight:800;" id="kpiVisits">0</div>
+              </div>
+              <div class="card" style="box-shadow:none; margin:0; padding:12px;">
+                <div class="mini">Agendamentos</div>
+                <div style="font-size:22px; font-weight:800;" id="kpiAppts">0</div>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div class="mini">Atalho</div>
+            <div class="row">
+              <button class="btn small secondary" onclick="App.quickNewVisit()">Nova evolução SOAP</button>
+              <button class="btn small secondary" onclick="App.quickNewDoc()">Novo documento</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AGENDA -->
+      <section id="view-agenda" class="view hidden">
+        <div class="grid">
+          <div class="card">
+            <div class="calHead">
+              <div class="row tight" style="flex:0; gap:8px;">
+                <button class="btn small secondary" id="prevMonthBtn">◀</button>
+                <button class="btn small secondary" id="todayBtn">Hoje</button>
+                <button class="btn small secondary" id="nextMonthBtn">▶</button>
+              </div>
+              <div>
+                <div style="font-weight:800;" id="monthTitle">—</div>
+                <div class="mini" id="monthHint">Clique em um dia para ver/criar agendamentos</div>
+              </div>
+              <div class="row tight" style="flex:0; justify-content:flex-end;">
+                <button class="btn" onclick="App.openDayModal(App.state.calendarFocus)">Novo agendamento</button>
+              </div>
+            </div>
+
+            <div class="calGrid" id="dowRow"></div>
+            <div class="calGrid" id="calGrid"></div>
+          </div>
+
+          <div class="card">
+            <h2>Agendamentos do dia</h2>
+            <div class="mini" id="dayTitle">—</div>
+            <div class="hr"></div>
+            <div id="dayAppts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PATIENTS -->
+      <section id="view-patients" class="view hidden">
+        <div class="grid">
+          <div class="card">
+            <h2>Cadastrar paciente</h2>
+            <div class="row">
+              <div class="field">
+                <label>Nome completo</label>
+                <input id="pName" placeholder="Ex: Maria de Souza" />
+              </div>
+              <div class="field">
+                <label>Data de nascimento (opcional)</label>
+                <input id="pDob" type="date" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Telefone (opcional)</label>
+                <input id="pPhone" placeholder="(xx) xxxxx-xxxx" />
+              </div>
+              <div class="field">
+                <label>Documento (CPF/RG) (opcional)</label>
+                <input id="pDoc" placeholder="Opcional" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Alertas importantes (alergias/uso contínuo/condições)</label>
+              <textarea id="pAlerts" placeholder="Ex: Alérgico a dipirona. Em uso de losartana..."></textarea>
+            </div>
+            <div class="row tight">
+              <button class="btn" id="savePatientBtn">Salvar paciente</button>
+              <button class="btn secondary" onclick="App.clearPatientForm()">Limpar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Lista de pacientes</h2>
+            <div class="mini">Clique em um paciente para selecionar</div>
+            <div class="hr"></div>
+            <div id="patientsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARE (SOAP) -->
+      <section id="view-care" class="view hidden">
+        <div class="grid">
+          <div class="card">
+            <h2>Atendimento (SOAP)</h2>
+            <div class="row">
+              <div class="field">
+                <label>Paciente selecionado</label>
+                <select id="visitPatient"></select>
+              </div>
+              <div class="field">
+                <label>Data/Hora</label>
+                <input id="visitDate" type="datetime-local" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Alertas (do paciente)</label>
+              <input id="visitAlerts" disabled />
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label>S — Subjetivo</label>
+                <textarea id="soapS" placeholder="Queixa principal, HDA, sintomas, percepção do paciente..."></textarea>
+              </div>
+              <div class="field">
+                <label>O — Objetivo</label>
+                <textarea id="soapO" placeholder="Exame físico, sinais vitais, achados, exames..."></textarea>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label>A — Avaliação</label>
+                <textarea id="soapA" placeholder="Hipóteses diagnósticas, interpretação, problemas ativos..."></textarea>
+              </div>
+              <div class="field">
+                <label>P — Plano</label>
+                <textarea id="soapP" placeholder="Condutas, medicações, exames, orientações, retorno..."></textarea>
+              </div>
+            </div>
+
+            <div class="row tight">
+              <button class="btn" id="saveVisitBtn">Salvar evolução SOAP</button>
+              <button class="btn secondary" onclick="App.copyLastVisit()">Copiar última evolução</button>
+              <button class="btn secondary" onclick="App.go('docs')">Gerar documentos</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Histórico do paciente</h2>
+            <div class="mini" id="visitHint">Selecione um paciente</div>
+            <div class="hr"></div>
+            <div id="visitsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCS -->
+      <section id="view-docs" class="view hidden">
+        <div class="grid">
+          <div class="card">
+            <h2>Documentos (individuais, com cabeçalho/rodapé e borda intacta)</h2>
+
+            <div class="row">
+              <div class="field">
+                <label>Paciente</label>
+                <select id="docPatient"></select>
+              </div>
+              <div class="field">
+                <label>Tipo de documento</label>
+                <select id="docType">
+                  <option value="receita">Receituário</option>
+                  <option value="atestado">Atestado</option>
+                  <option value="laudo">Laudo</option>
+                  <option value="orcamento">Orçamento</option>
+                  <option value="tcle">Termo de Consentimento (TCLE)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label>Título / Assunto (opcional)</label>
+                <input id="docSubject" placeholder="Ex: Avaliação clínica / Procedimento / Orçamento..." />
+              </div>
+              <div class="field">
+                <label>Data</label>
+                <input id="docDate" type="date" />
+              </div>
+            </div>
+
+            <div class="field" id="rxQuickWrap">
+              <label>Receituário inteligente (modelos rápidos)</label>
+              <div class="row tight">
+                <button class="btn small secondary" onclick="App.fillRx('analgesico')">Analgésico</button>
+                <button class="btn small secondary" onclick="App.fillRx('antiinflamatorio')">Anti-inflamatório</button>
+                <button class="btn small secondary" onclick="App.fillRx('antibiotico')">Antibiótico</button>
+                <button class="btn small secondary" onclick="App.fillRx('livre')">Limpar</button>
+              </div>
+              <div class="mini" style="margin-top:6px;">Você pode editar livremente.</div>
+            </div>
+
+            <div class="field">
+              <label>Conteúdo do documento</label>
+              <textarea id="docBody" placeholder="Digite o texto do documento aqui..."></textarea>
+              <div class="mini">Se ficar grande, ele automaticamente cria páginas extras repetindo cabeçalho/rodapé.</div>
+            </div>
+
+            <div class="row">
+              <div class="card" style="box-shadow:none; margin:0; padding:12px;">
+                <h2 style="margin:0 0 8px;">Assinatura do profissional</h2>
+                <div class="sigWrap">
+                  <canvas id="sigProf" class="sig"></canvas>
+                  <div class="sigActions">
+                    <button class="btn small secondary" onclick="Sig.clear('prof')">Limpar</button>
+                    <button class="btn small" onclick="Sig.save('prof')">Salvar</button>
+                  </div>
+                  <div class="mini" id="sigProfInfo">Não salva</div>
+                </div>
+              </div>
+
+              <div class="card" style="box-shadow:none; margin:0; padding:12px;">
+                <h2 style="margin:0 0 8px;">Assinatura do paciente (opcional)</h2>
+                <div class="sigWrap">
+                  <canvas id="sigPat" class="sig"></canvas>
+                  <div class="sigActions">
+                    <button class="btn small secondary" onclick="Sig.clear('pat')">Limpar</button>
+                    <button class="btn small" onclick="Sig.save('pat')">Salvar</button>
+                  </div>
+                  <div class="mini" id="sigPatInfo">Não salva</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="docActions">
+              <button class="btn secondary" onclick="App.previewDoc()">Pré-visualizar</button>
+              <button class="btn" onclick="App.printDoc()">Imprimir</button>
+              <button class="btn secondary" onclick="App.pdfDoc()">Gerar PDF</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Pré-visualização (padrão impressão A4)</h2>
+            <div class="mini">Use “Pré-visualizar” para montar as páginas com borda intacta.</div>
+            <div class="hr"></div>
+            <div class="printStage" id="printStage">
+              <div class="mini">Nenhuma pré-visualização ainda.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view hidden">
+        <div class="grid">
+          <div class="card">
+            <h2>Dados do profissional (usados automaticamente nos documentos)</h2>
+            <div class="row">
+              <div class="field">
+                <label>Nome do profissional</label>
+                <input id="proName" placeholder="Ex: Dr(a). Orlando Abreu Gomes da Silva" />
+              </div>
+              <div class="field">
+                <label>Registro (CRM/CRO/COREN etc.) + UF</label>
+                <input id="proReg" placeholder="Ex: CRO-PA 00000" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label>Especialidade (opcional)</label>
+                <input id="proSpec" placeholder="Ex: Clínica Geral" />
+              </div>
+              <div class="field">
+                <label>Contato (opcional)</label>
+                <input id="proContact" placeholder="Telefone / WhatsApp / E-mail" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Endereço (vai no rodapé)</label>
+              <input id="proAddr" placeholder="Rua, número, bairro, cidade-uf, CEP" />
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label>Cidade (padrão nos documentos)</label>
+                <input id="proCity" placeholder="Ex: Belém - PA" />
+              </div>
+              <div class="field">
+                <label>PIN de acesso (opcional)</label>
+                <input id="proPin" placeholder="Deixe vazio para acesso direto" />
+              </div>
+            </div>
+
+            <div class="row tight">
+              <button class="btn" id="saveProBtn">Salvar configurações</button>
+              <button class="btn secondary" onclick="App.resetAll()">Reset geral (apaga tudo)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Memória e robustez</h2>
+            <ul class="mini" style="margin:0; padding-left:18px; line-height:1.6;">
+              <li>Configuração do profissional: <b>localStorage</b></li>
+              <li>Pacientes, SOAP, agenda e docs: <b>IndexedDB</b></li>
+              <li>Backup/restore: JSON completo</li>
+            </ul>
+            <div class="hr"></div>
+            <div class="mini">
+              Dica: quando você migrar para PWA, é basicamente adicionar manifest + service-worker e manter a mesma base.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBack" class="modalBack hidden">
+    <div class="modal">
+      <div class="modalTop">
+        <h3 id="modalTitle">—</h3>
+        <button class="btn small secondary" onclick="UI.closeModal()">Fechar</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * AXIS CARE - Single HTML App
+     * Offline-first: localStorage + IndexedDB
+     * Documents: pagination with repeating header/footer and intact border
+     ************************/
+
+    const UI = {
+      toastTimer: null,
+      setStatus(msg){
+        const pill = document.getElementById('statusPill');
+        pill.textContent = msg;
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(()=> pill.textContent = 'Pronto', 2200);
+      },
+      openModal(title, html){
+        document.getElementById('modalTitle').textContent = title;
+        const body = document.getElementById('modalBody');
+        body.innerHTML = html;
+        document.getElementById('modalBack').classList.remove('hidden');
+      },
+      closeModal(){
+        document.getElementById('modalBack').classList.add('hidden');
+        document.getElementById('modalBody').innerHTML = '';
+      },
+      fmtDate(d){
+        try{
+          const dt = (d instanceof Date) ? d : new Date(d);
+          return dt.toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' });
+        }catch{ return String(d || ''); }
+      },
+      esc(s){
+        return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      },
+      uid(prefix='id'){
+        return prefix + '_' + Math.random().toString(16).slice(2) + '_' + Date.now().toString(16);
+      }
+    };
+
+    /** Local storage (config) **/
+    const LS = {
+      get(key, def=null){
+        try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch{ return def; }
+      },
+      set(key, val){ localStorage.setItem(key, JSON.stringify(val)); },
+      del(key){ localStorage.removeItem(key); }
+    };
+
+    /** IndexedDB **/
+    const DB = {
+      name: 'axis_care_db',
+      ver: 1,
+      db: null,
+      async open(){
+        if(this.db) return this.db;
+        return new Promise((resolve,reject)=>{
+          const req = indexedDB.open(this.name, this.ver);
+          req.onupgradeneeded = (e)=>{
+            const db = req.result;
+            const mk = (store, keyPath='id')=>{
+              if(!db.objectStoreNames.contains(store)){
+                db.createObjectStore(store, { keyPath });
+              }
+            };
+            mk('patients');
+            mk('visits');
+            mk('appts');
+          };
+          req.onsuccess = ()=>{ this.db = req.result; resolve(this.db); };
+          req.onerror = ()=> reject(req.error);
+        });
+      },
+      async tx(store, mode='readonly'){
+        const db = await this.open();
+        return db.transaction(store, mode).objectStore(store);
+      },
+      async put(store, obj){
+        const os = await this.tx(store,'readwrite');
+        return new Promise((resolve,reject)=>{
+          const r = os.put(obj);
+          r.onsuccess = ()=> resolve(true);
+          r.onerror = ()=> reject(r.error);
+        });
+      },
+      async del(store, id){
+        const os = await this.tx(store,'readwrite');
+        return new Promise((resolve,reject)=>{
+          const r = os.delete(id);
+          r.onsuccess = ()=> resolve(true);
+          r.onerror = ()=> reject(r.error);
+        });
+      },
+      async get(store, id){
+        const os = await this.tx(store,'readonly');
+        return new Promise((resolve,reject)=>{
+          const r = os.get(id);
+          r.onsuccess = ()=> resolve(r.result || null);
+          r.onerror = ()=> reject(r.error);
+        });
+      },
+      async all(store){
+        const os = await this.tx(store,'readonly');
+        return new Promise((resolve,reject)=>{
+          const r = os.getAll();
+          r.onsuccess = ()=> resolve(r.result || []);
+          r.onerror = ()=> reject(r.error);
+        });
+      }
+    };
+
+    /** Signature pad **/
+    const Sig = {
+      pads: {
+        prof: { canvasId:'sigProf', infoId:'sigProfInfo', key:'axis_sig_prof' },
+        pat:  { canvasId:'sigPat',  infoId:'sigPatInfo',  key:'axis_sig_pat'  }
+      },
+      init(){
+        for(const k of Object.keys(this.pads)){
+          const p = this.pads[k];
+          const canvas = document.getElementById(p.canvasId);
+          this._setupCanvas(canvas, k);
+          // restore
+          const data = LS.get(p.key, null);
+          if(data){
+            this._drawDataURL(canvas, data);
+            document.getElementById(p.infoId).textContent = 'Assinatura salva';
+          }
+        }
+      },
+      _setupCanvas(canvas, which){
+        const ctx = canvas.getContext('2d');
+        const resize = ()=>{
+          // keep existing image if any
+          const prev = canvas.toDataURL();
+          const rect = canvas.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          ctx.setTransform(dpr,0,0,dpr,0,0);
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#111827';
+          // try restore
+          if(prev && prev.length>50){
+            this._drawDataURL(canvas, prev);
+          }
+        };
+        setTimeout(resize, 50);
+        window.addEventListener('resize', resize);
+
+        let drawing = false;
+        let last = null;
+
+        const pos = (e)=>{
+          const rect = canvas.getBoundingClientRect();
+          const t = e.touches?.[0];
+          const x = (t ? t.clientX : e.clientX) - rect.left;
+          const y = (t ? t.clientY : e.clientY) - rect.top;
+          return {x,y};
+        };
+
+        const start = (e)=>{
+          drawing = true;
+          last = pos(e);
+        };
+        const move = (e)=>{
+          if(!drawing) return;
+          e.preventDefault();
+          const p = pos(e);
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          last = p;
+        };
+        const end = ()=>{
+          drawing = false;
+          last = null;
+        };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+
+        canvas.addEventListener('touchstart', start, {passive:false});
+        canvas.addEventListener('touchmove', move, {passive:false});
+        window.addEventListener('touchend', end);
+      },
+      _drawDataURL(canvas, dataURL){
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        img.onload = ()=> {
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          // draw in CSS pixels coordinates (since transform set)
+          const rect = canvas.getBoundingClientRect();
+          ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        };
+        img.src = dataURL;
+      },
+      clear(which){
+        const p = this.pads[which];
+        const canvas = document.getElementById(p.canvasId);
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        LS.del(p.key);
+        document.getElementById(p.infoId).textContent = 'Não salva';
+        UI.setStatus('Assinatura limpa');
+      },
+      save(which){
+        const p = this.pads[which];
+        const canvas = document.getElementById(p.canvasId);
+        const data = canvas.toDataURL('image/png');
+        LS.set(p.key, data);
+        document.getElementById(p.infoId).textContent = 'Assinatura salva';
+        UI.setStatus('Assinatura salva');
+      },
+      get(which){
+        const p = this.pads[which];
+        return LS.get(p.key, null);
+      }
+    };
+
+    /** App **/
+    const App = {
+      state: {
+        view: 'dashboard',
+        patients: [],
+        visits: [],
+        appts: [],
+        selectedPatientId: null,
+        calendarFocus: new Date(),
+        daySelected: new Date(),
+      },
+      cfg: {
+        key: 'axis_prof_cfg'
+      },
+      async init(){
+        document.getElementById('yearNow').textContent = String(new Date().getFullYear());
+        await DB.open();
+        Sig.init();
+
+        // load cfg
+        this.loadCfgToUI();
+
+        // load data
+        await this.refreshAll();
+
+        // splash controls
+        document.getElementById('enterBtn').addEventListener('click', ()=> this.enterApp());
+        document.getElementById('setupBtn').addEventListener('click', ()=> { this.enterApp(true); });
+
+        // nav
+        document.getElementById('nav').addEventListener('click', (e)=>{
+          const btn = e.target.closest('button[data-view]');
+          if(!btn) return;
+          this.go(btn.dataset.view);
+        });
+
+        // global search
+        document.getElementById('globalSearch').addEventListener('input', ()=> this.renderPatientsList());
+
+        // patient save
+        document.getElementById('savePatientBtn').addEventListener('click', ()=> this.savePatient());
+
+        // visit save
+        document.getElementById('saveVisitBtn').addEventListener('click', ()=> this.saveVisit());
+
+        // docs type toggle
+        document.getElementById('docType').addEventListener('change', ()=> this.toggleRxQuick());
+
+        // cfg save
+        document.getElementById('saveProBtn').addEventListener('click', ()=> this.saveCfg());
+
+        // agenda controls
+        document.getElementById('prevMonthBtn').addEventListener('click', ()=> this.shiftMonth(-1));
+        document.getElementById('nextMonthBtn').addEventListener('click', ()=> this.shiftMonth(1));
+        document.getElementById('todayBtn').addEventListener('click', ()=> this.goToday());
+
+        // backup/restore
+        document.getElementById('backupBtn').addEventListener('click', ()=> this.exportBackup());
+        document.getElementById('restoreBtn').addEventListener('click', ()=> document.getElementById('restoreFile').click());
+        document.getElementById('restoreFile').addEventListener('change', (e)=> this.importBackup(e));
+
+        // init default dates
+        const now = new Date();
+        document.getElementById('visitDate').value = this.toLocalDTValue(now);
+        document.getElementById('docDate').value = this.toISODate(now);
+
+        // Populate selects
+        this.fillPatientSelects();
+
+        // Render views
+        this.renderDashboard();
+        this.renderCalendar();
+        this.renderDayPanel(new Date());
+        this.toggleRxQuick();
+
+        // if already configured and no pin or pin matches saved session, allow direct enter
+        const cfg = this.getCfg();
+        const hasCfg = cfg?.name?.trim();
+        if(hasCfg){
+          // keep splash but user can enter
+        }
+      },
+      getCfg(){
+        return LS.get(this.cfg.key, {
+          name:'',
+          reg:'',
+          spec:'',
+          contact:'',
+          addr:'',
+          city:'',
+          pin:''
+        });
+      },
+      loadCfgToUI(){
+        const c = this.getCfg();
+        document.getElementById('proName').value = c.name || '';
+        document.getElementById('proReg').value = c.reg || '';
+        document.getElementById('proSpec').value = c.spec || '';
+        document.getElementById('proContact').value = c.contact || '';
+        document.getElementById('proAddr').value = c.addr || '';
+        document.getElementById('proCity').value = c.city || '';
+        document.getElementById('proPin').value = c.pin || '';
+        this.renderProfQuick();
+      },
+      renderProfQuick(){
+        const c = this.getCfg();
+        const el = document.getElementById('profQuick');
+        if(c.name?.trim()){
+          el.textContent = `${c.name} • ${c.reg || 'registro'}`
+        } else {
+          el.textContent = 'Sem profissional configurado';
+        }
+      },
+      async saveCfg(){
+        const c = {
+          name: document.getElementById('proName').value.trim(),
+          reg: document.getElementById('proReg').value.trim(),
+          spec: document.getElementById('proSpec').value.trim(),
+          contact: document.getElementById('proContact').value.trim(),
+          addr: document.getElementById('proAddr').value.trim(),
+          city: document.getElementById('proCity').value.trim(),
+          pin: document.getElementById('proPin').value.trim(),
+        };
+        LS.set(this.cfg.key, c);
+        this.renderProfQuick();
+        UI.setStatus('Configurações salvas');
+        this.go('dashboard');
+      },
+      enterApp(forceSettings=false){
+        const cfg = this.getCfg();
+        const pin = (cfg.pin || '').trim();
+        const entered = document.getElementById('pinInput').value.trim();
+        if(pin && entered !== pin){
+          UI.openModal('PIN incorreto', `
+            <div class="mini">Este sistema está com PIN ativo. Digite o PIN correto para entrar.</div>
+            <div class="hr"></div>
+            <button class="btn" onclick="UI.closeModal()">Ok</button>
+          `);
+          return;
+        }
+        document.getElementById('splash').classList.add('hidden');
+        this.go(forceSettings ? 'settings' : 'dashboard');
+      },
+      go(view){
+        this.state.view = view;
+        // nav active
+        document.querySelectorAll('.nav button').forEach(b=> b.classList.toggle('active', b.dataset.view === view));
+        // show view
+        document.querySelectorAll('.view').forEach(v=> v.classList.add('hidden'));
+        document.getElementById('view-' + view).classList.remove('hidden');
+
+        // view-specific refresh
+        if(view === 'agenda'){
+          this.renderCalendar();
+          this.renderDayPanel(this.state.daySelected);
+        }else if(view === 'patients'){
+          this.renderPatientsList();
+        }else if(view === 'care'){
+          this.fillPatientSelects();
+          this.renderVisitsList();
+          this.updateVisitAlerts();
+        }else if(view === 'docs'){
+          this.fillPatientSelects();
+          this.toggleRxQuick();
+          this.previewDoc(true); // lightweight preview hint
+        }else if(view === 'settings'){
+          this.loadCfgToUI();
+        }else if(view === 'dashboard'){
+          this.renderDashboard();
+        }
+      },
+      async refreshAll(){
+        this.state.patients = (await DB.all('patients')).sort((a,b)=> (a.name||'').localeCompare(b.name||''));
+        this.state.visits = (await DB.all('visits')).sort((a,b)=> (b.when||'').localeCompare(a.when||''));
+        this.state.appts = (await DB.all('appts')).sort((a,b)=> (a.start||'').localeCompare(b.start||''));
+        this.renderDashboard();
+        this.fillPatientSelects();
+        this.renderPatientsList();
+        this.renderVisitsList();
+        this.renderCalendar();
+      },
+      renderDashboard(){
+        document.getElementById('kpiPatients').textContent = String(this.state.patients.length);
+        document.getElementById('kpiVisits').textContent = String(this.state.visits.length);
+        document.getElementById('kpiAppts').textContent = String(this.state.appts.length);
+      },
+      clearPatientForm(){
+        ['pName','pDob','pPhone','pDoc','pAlerts'].forEach(id=> document.getElementById(id).value = '');
+      },
+      async savePatient(){
+        const name = document.getElementById('pName').value.trim();
+        if(!name){
+          UI.setStatus('Informe o nome do paciente');
+          return;
+        }
+        const p = {
+          id: UI.uid('pat'),
+          name,
+          dob: document.getElementById('pDob').value || '',
+          phone: document.getElementById('pPhone').value.trim(),
+          doc: document.getElementById('pDoc').value.trim(),
+          alerts: document.getElementById('pAlerts').value.trim(),
+          createdAt: new Date().toISOString()
+        };
+        await DB.put('patients', p);
+        UI.setStatus('Paciente salvo');
+        this.clearPatientForm();
+        await this.refreshAll();
+        this.state.selectedPatientId = p.id;
+        this.fillPatientSelects(p.id);
+        this.go('care');
+      },
+      fillPatientSelects(selectedId=null){
+        const sel1 = document.getElementById('visitPatient');
+        const sel2 = document.getElementById('docPatient');
+
+        const opts = ['<option value="">Selecione...</option>'].concat(
+          this.state.patients.map(p=> `<option value="${UI.esc(p.id)}">${UI.esc(p.name)}</option>`)
+        ).join('');
+
+        sel1.innerHTML = opts;
+        sel2.innerHTML = opts;
+
+        const pick = selectedId || this.state.selectedPatientId || '';
+        if(pick){
+          sel1.value = pick;
+          sel2.value = pick;
+          this.state.selectedPatientId = pick;
+        }
+
+        sel1.onchange = ()=>{
+          this.state.selectedPatientId = sel1.value || null;
+          if(sel2.value !== sel1.value) sel2.value = sel1.value;
+          this.updateVisitAlerts();
+          this.renderVisitsList();
+        };
+        sel2.onchange = ()=>{
+          this.state.selectedPatientId = sel2.value || null;
+          if(sel1.value !== sel2.value) sel1.value = sel2.value;
+          this.updateVisitAlerts();
+          this.renderVisitsList();
+        };
+      },
+      renderPatientsList(){
+        const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+        const wrap = document.getElementById('patientsList');
+
+        const list = this.state.patients.filter(p=>{
+          if(!q) return true;
+          return (p.name||'').toLowerCase().includes(q) ||
+                 (p.phone||'').toLowerCase().includes(q) ||
+                 (p.doc||'').toLowerCase().includes(q) ||
+                 (p.alerts||'').toLowerCase().includes(q);
+        });
+
+        if(!list.length){
+          wrap.innerHTML = `<div class="mini">Nenhum paciente encontrado.</div>`;
+          return;
+        }
+
+        wrap.innerHTML = list.map(p=>{
+          const active = (p.id === this.state.selectedPatientId) ? 'style="border-color:#D7E4FF;background:#EFF6FF;"' : '';
+          return `
+            <div class="card" ${active} style="margin:0 0 10px; padding:12px; box-shadow:none;">
+              <div style="display:flex; gap:10px; justify-content:space-between; align-items:flex-start;">
+                <div>
+                  <div style="font-weight:800;">${UI.esc(p.name)}</div>
+                  <div class="mini">${p.phone ? UI.esc(p.phone) : ''} ${p.dob ? ' • Nasc: '+ UI.esc(p.dob) : ''}</div>
+                  ${p.alerts ? `<div style="margin-top:8px;"><span class="tag">Alertas</span><div class="mini" style="margin-top:6px; white-space:pre-wrap;">${UI.esc(p.alerts)}</div></div>` : ''}
+                </div>
+                <div class="row tight" style="flex:0; gap:8px;">
+                  <button class="btn small secondary" onclick="App.selectPatient('${p.id}')">Selecionar</button>
+                  <button class="btn small danger" onclick="App.deletePatient('${p.id}')">Excluir</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+      async selectPatient(id){
+        this.state.selectedPatientId = id;
+        this.fillPatientSelects(id);
+        this.renderPatientsList();
+        this.renderVisitsList();
+        this.updateVisitAlerts();
+        UI.setStatus('Paciente selecionado');
+      },
+      async deletePatient(id){
+        UI.openModal('Confirmar exclusão', `
+          <div class="mini">Isso apagará o paciente e também todas as evoluções SOAP e agendamentos vinculados a ele.</div>
+          <div class="hr"></div>
+          <div class="row tight" style="justify-content:flex-end;">
+            <button class="btn secondary" onclick="UI.closeModal()">Cancelar</button>
+            <button class="btn danger" onclick="App._deletePatientYes('${id}')">Excluir</button>
+          </div>
+        `);
+      },
+      async _deletePatientYes(id){
+        UI.closeModal();
+        await DB.del('patients', id);
+        // cascade
+        const visits = await DB.all('visits');
+        for(const v of visits){
+          if(v.patientId === id) await DB.del('visits', v.id);
+        }
+        const appts = await DB.all('appts');
+        for(const a of appts){
+          if(a.patientId === id) await DB.del('appts', a.id);
+        }
+        if(this.state.selectedPatientId === id) this.state.selectedPatientId = null;
+        await this.refreshAll();
+        UI.setStatus('Paciente excluído');
+      },
+      updateVisitAlerts(){
+        const pid = document.getElementById('visitPatient').value || this.state.selectedPatientId;
+        const p = this.state.patients.find(x=> x.id === pid);
+        document.getElementById('visitAlerts').value = p?.alerts || '';
+      },
+      async saveVisit(){
+        const patientId = document.getElementById('visitPatient').value;
+        if(!patientId){
+          UI.setStatus('Selecione um paciente');
+          return;
+        }
+        const when = document.getElementById('visitDate').value;
+        if(!when){
+          UI.setStatus('Informe data/hora');
+          return;
+        }
+        const visit = {
+          id: UI.uid('visit'),
+          patientId,
+          when: new Date(when).toISOString(),
+          S: document.getElementById('soapS').value.trim(),
+          O: document.getElementById('soapO').value.trim(),
+          A: document.getElementById('soapA').value.trim(),
+          P: document.getElementById('soapP').value.trim(),
+          createdAt: new Date().toISOString()
+        };
+        await DB.put('visits', visit);
+        UI.setStatus('Evolução SOAP salva');
+        // keep form but update list
+        await this.refreshAll();
+        this.state.selectedPatientId = patientId;
+        this.go('care');
+      },
+      renderVisitsList(){
+        const pid = this.state.selectedPatientId || document.getElementById('visitPatient').value || '';
+        const wrap = document.getElementById('visitsList');
+        const hint = document.getElementById('visitHint');
+
+        if(!pid){
+          hint.textContent = 'Selecione um paciente para ver histórico.';
+          wrap.innerHTML = `<div class="mini">Sem paciente selecionado.</div>`;
+          return;
+        }
+        const p = this.state.patients.find(x=> x.id === pid);
+        hint.textContent = p ? `Histórico de ${p.name}` : 'Histórico';
+
+        const list = this.state.visits.filter(v=> v.patientId === pid)
+          .sort((a,b)=> (b.when||'').localeCompare(a.when||''));
+
+        if(!list.length){
+          wrap.innerHTML = `<div class="mini">Nenhuma evolução ainda.</div>`;
+          return;
+        }
+
+        wrap.innerHTML = list.map(v=>{
+          const title = UI.fmtDate(v.when);
+          const preview = [v.S, v.O, v.A, v.P].filter(Boolean).join(' • ').slice(0,160);
+          return `
+            <div class="card" style="margin:0 0 10px; padding:12px; box-shadow:none;">
+              <div style="display:flex; justify-content:space-between; gap:10px;">
+                <div>
+                  <div style="font-weight:800;">${UI.esc(title)}</div>
+                  <div class="mini">${UI.esc(preview || 'Sem conteúdo')}</div>
+                  <div class="row tight" style="margin-top:8px;">
+                    <span class="tag">SOAP</span>
+                  </div>
+                </div>
+                <div class="row tight" style="flex:0; gap:8px; align-items:flex-start;">
+                  <button class="btn small secondary" onclick="App.openVisit('${v.id}')">Abrir</button>
+                  <button class="btn small danger" onclick="App.deleteVisit('${v.id}')">Excluir</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+      async openVisit(id){
+        const v = await DB.get('visits', id);
+        if(!v) return;
+        this.state.selectedPatientId = v.patientId;
+        this.fillPatientSelects(v.patientId);
+        document.getElementById('visitDate').value = this.toLocalDTValue(new Date(v.when));
+        document.getElementById('soapS').value = v.S || '';
+        document.getElementById('soapO').value = v.O || '';
+        document.getElementById('soapA').value = v.A || '';
+        document.getElementById('soapP').value = v.P || '';
+        this.updateVisitAlerts();
+        this.go('care');
+        UI.setStatus('Evolução carregada (edite e salve como nova, se quiser)');
+      },
+      async deleteVisit(id){
+        UI.openModal('Excluir evolução', `
+          <div class="mini">Deseja excluir esta evolução SOAP?</div>
+          <div class="hr"></div>
+          <div class="row tight" style="justify-content:flex-end;">
+            <button class="btn secondary" onclick="UI.closeModal()">Cancelar</button>
+            <button class="btn danger" onclick="App._deleteVisitYes('${id}')">Excluir</button>
+          </div>
+        `);
+      },
+      async _deleteVisitYes(id){
+        UI.closeModal();
+        await DB.del('visits', id);
+        await this.refreshAll();
+        UI.setStatus('Evolução excluída');
+      },
+      async copyLastVisit(){
+        const pid = document.getElementById('visitPatient').value || this.state.selectedPatientId;
+        if(!pid){ UI.setStatus('Selecione um paciente'); return; }
+        const list = this.state.visits.filter(v=> v.patientId === pid).sort((a,b)=> (b.when||'').localeCompare(a.when||''));
+        if(!list.length){ UI.setStatus('Sem evolução anterior'); return; }
+        const last = list[0];
+        document.getElementById('soapS').value = last.S || '';
+        document.getElementById('soapO').value = last.O || '';
+        document.getElementById('soapA').value = last.A || '';
+        document.getElementById('soapP').value = last.P || '';
+        UI.setStatus('Última evolução copiada');
+      },
+      quickNewVisit(){
+        this.go('care');
+        document.getElementById('visitDate').value = this.toLocalDTValue(new Date());
+        UI.setStatus('Novo SOAP');
+      },
+      quickNewDoc(){
+        this.go('docs');
+        document.getElementById('docDate').value = this.toISODate(new Date());
+        UI.setStatus('Novo documento');
+      },
+      toISODate(d){
+        const dt = (d instanceof Date) ? d : new Date(d);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth()+1).padStart(2,'0');
+        const day = String(dt.getDate()).padStart(2,'0');
+        return `${y}-${m}-${day}`;
+      },
+      toLocalDTValue(d){
+        const dt = (d instanceof Date) ? d : new Date(d);
+        const pad = (n)=> String(n).padStart(2,'0');
+        const y = dt.getFullYear();
+        const m = pad(dt.getMonth()+1);
+        const day = pad(dt.getDate());
+        const hh = pad(dt.getHours());
+        const mm = pad(dt.getMinutes());
+        return `${y}-${m}-${day}T${hh}:${mm}`;
+      },
+
+      /** Agenda **/
+      shiftMonth(delta){
+        const f = new Date(this.state.calendarFocus);
+        f.setMonth(f.getMonth() + delta);
+        this.state.calendarFocus = f;
+        this.renderCalendar();
+      },
+      goToday(){
+        this.state.calendarFocus = new Date();
+        this.state.daySelected = new Date();
+        this.renderCalendar();
+        this.renderDayPanel(this.state.daySelected);
+      },
+      renderCalendar(){
+        const dow = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+        document.getElementById('dowRow').innerHTML = dow.map(d=> `<div class="dow">${d}</div>`).join('');
+
+        const f = new Date(this.state.calendarFocus);
+        const y = f.getFullYear();
+        const m = f.getMonth();
+        const first = new Date(y,m,1);
+        const last = new Date(y,m+1,0);
+        const startDow = first.getDay();
+        const daysInMonth = last.getDate();
+        const monthTitle = first.toLocaleDateString('pt-BR', { month:'long', year:'numeric' });
+        document.getElementById('monthTitle').textContent = monthTitle[0].toUpperCase() + monthTitle.slice(1);
+
+        const cells = [];
+        const total = 42; // 6 weeks
+        for(let i=0;i<total;i++){
+          const d = i - startDow + 1;
+          const isThisMonth = d>=1 && d<=daysInMonth;
+          const date = new Date(y,m, isThisMonth ? d : (d<1? d : d));
+          const iso = this.toISODate(date);
+          const appts = this.state.appts.filter(a=> (a.day === iso));
+          const dots = appts.slice(0,10).map(a=>{
+            const cls = a.status === 'faltou' ? 'missed' : a.status === 'atendido' ? 'done' : a.status === 'confirmado' ? 'conf' : '';
+            return `<span class="dot ${cls}"></span>`;
+          }).join('');
+          const mutedStyle = isThisMonth ? '' : 'opacity:.35;';
+          const isToday = (this.toISODate(new Date()) === iso);
+          const outline = isToday ? 'box-shadow: inset 0 0 0 2px rgba(37,99,235,.18); border-color:#D7E4FF;' : '';
+          cells.push(`
+            <div class="dayCell" style="${mutedStyle}${outline}" onclick="App.openDayModal(new Date('${iso}'))">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="dayNum">${String(date.getDate()).padStart(2,'0')}</div>
+                ${appts.length ? `<span class="tag" style="padding:3px 7px; font-size:11px;">${appts.length}</span>` : `<span class="mini"></span>`}
+              </div>
+              <div class="dayDots">${dots}</div>
+            </div>
+          `);
+        }
+        document.getElementById('calGrid').innerHTML = cells.join('');
+      },
+      openDayModal(dateObj){
+        const d = (dateObj instanceof Date) ? dateObj : new Date(dateObj);
+        this.state.daySelected = d;
+        const iso = this.toISODate(d);
+        const pretty = d.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+        const pats = this.state.patients;
+        const opts = ['<option value="">Selecione...</option>'].concat(pats.map(p=> `<option value="${UI.esc(p.id)}">${UI.esc(p.name)}</option>`)).join('');
+
+        const html = `
+          <div class="mini">${pretty}</div>
+          <div class="hr"></div>
+
+          <div class="row">
+            <div class="field">
+              <label>Paciente</label>
+              <select id="apPatient">${opts}</select>
+            </div>
+            <div class="field">
+              <label>Hora</label>
+              <input id="apTime" type="time" value="09:00" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Motivo/Observação (opcional)</label>
+              <input id="apNote" placeholder="Ex: retorno, revisão, dor..." />
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select id="apStatus">
+                <option value="agendado">Agendado</option>
+                <option value="confirmado">Confirmado</option>
+                <option value="atendido">Atendido</option>
+                <option value="faltou">Faltou</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row tight" style="justify-content:flex-end;">
+            <button class="btn secondary" onclick="UI.closeModal()">Cancelar</button>
+            <button class="btn" onclick="App.saveAppt('${iso}')">Salvar</button>
+          </div>
+
+          <div class="hr"></div>
+          <div id="apList"></div>
+        `;
+        UI.openModal('Agenda do dia', html);
+        this.renderApptListInModal(iso);
+        this.renderDayPanel(d);
+      },
+      renderApptListInModal(iso){
+        const list = this.state.appts
+          .filter(a=> a.day === iso)
+          .sort((a,b)=> (a.start||'').localeCompare(b.start||''));
+
+        const el = document.getElementById('apList');
+        if(!el) return;
+        if(!list.length){
+          el.innerHTML = `<div class="mini">Nenhum agendamento neste dia.</div>`;
+          return;
+        }
+        el.innerHTML = `
+          <table class="table">
+            <thead>
+              <tr><th>Hora</th><th>Paciente</th><th>Status</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              ${list.map(a=>{
+                const p = this.state.patients.find(x=> x.id===a.patientId);
+                return `
+                  <tr>
+                    <td style="font-family:var(--mono);">${UI.esc(a.time)}</td>
+                    <td>${UI.esc(p?.name || '—')}<div class="mini">${UI.esc(a.note||'')}</div></td>
+                    <td><span class="tag">${UI.esc(a.status)}</span></td>
+                    <td>
+                      <button class="btn small secondary" onclick="App.markAppt('${a.id}','confirmado')">Confirmar</button>
+                      <button class="btn small secondary" onclick="App.markAppt('${a.id}','atendido')">Atendido</button>
+                      <button class="btn small danger" onclick="App.deleteAppt('${a.id}')">Excluir</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      },
+      async saveAppt(dayIso){
+        const patientId = document.getElementById('apPatient').value;
+        if(!patientId){ UI.setStatus('Selecione um paciente'); return; }
+        const time = document.getElementById('apTime').value || '09:00';
+        const note = document.getElementById('apNote').value.trim();
+        const status = document.getElementById('apStatus').value;
+
+        const start = `${dayIso}T${time}:00`;
+        const appt = {
+          id: UI.uid('appt'),
+          day: dayIso,
+          time,
+          start: new Date(start).toISOString(),
+          patientId,
+          note,
+          status,
+          createdAt: new Date().toISOString()
+        };
+        await DB.put('appts', appt);
+        UI.setStatus('Agendamento salvo');
+        await this.refreshAll();
+        this.renderApptListInModal(dayIso);
+        this.renderDayPanel(new Date(dayIso));
+      },
+      async deleteAppt(id){
+        await DB.del('appts', id);
+        UI.setStatus('Agendamento excluído');
+        await this.refreshAll();
+        // re-render modal list if open
+        const d = this.state.daySelected;
+        const iso = this.toISODate(d);
+        if(!document.getElementById('modalBack').classList.contains('hidden')){
+          this.renderApptListInModal(iso);
+        }
+        this.renderDayPanel(d);
+      },
+      async markAppt(id, status){
+        const a = await DB.get('appts', id);
+        if(!a) return;
+        a.status = status;
+        await DB.put('appts', a);
+        UI.setStatus('Status atualizado');
+        await this.refreshAll();
+        const iso = a.day;
+        if(!document.getElementById('modalBack').classList.contains('hidden')){
+          this.renderApptListInModal(iso);
+        }
+        this.renderDayPanel(new Date(iso));
+      },
+      renderDayPanel(dateObj){
+        const d = (dateObj instanceof Date) ? dateObj : new Date(dateObj);
+        this.state.daySelected = d;
+        const iso = this.toISODate(d);
+        document.getElementById('dayTitle').textContent = d.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+
+        const list = this.state.appts.filter(a=> a.day === iso).sort((a,b)=> (a.time||'').localeCompare(b.time||''));
+        const wrap = document.getElementById('dayAppts');
+        if(!list.length){
+          wrap.innerHTML = `<div class="mini">Nenhum agendamento.</div>`;
+          return;
+        }
+        wrap.innerHTML = list.map(a=>{
+          const p = this.state.patients.find(x=> x.id===a.patientId);
+          const cls = a.status === 'faltou' ? 'missed' : a.status === 'atendido' ? 'done' : a.status === 'confirmado' ? 'conf' : '';
+          return `
+            <div class="card" style="box-shadow:none; margin:0 0 10px; padding:12px;">
+              <div style="display:flex; justify-content:space-between; gap:10px;">
+                <div>
+                  <div style="font-weight:800;">${UI.esc(a.time)} • ${UI.esc(p?.name || '—')}</div>
+                  <div class="mini">${UI.esc(a.note||'')}</div>
+                  <div style="margin-top:8px;"><span class="tag">${UI.esc(a.status)}</span></div>
+                </div>
+                <div class="row tight" style="flex:0; gap:8px; align-items:flex-start;">
+                  <button class="btn small secondary" onclick="App.selectPatient('${a.patientId}'); App.go('care');">Abrir prontuário</button>
+                  <button class="btn small danger" onclick="App.deleteAppt('${a.id}')">Excluir</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      /** Docs **/
+      toggleRxQuick(){
+        const t = document.getElementById('docType').value;
+        document.getElementById('rxQuickWrap').classList.toggle('hidden', t !== 'receita');
+      },
+      fillRx(which){
+        const base = {
+          analgesico: `1) Dipirona 500 mg (comprimido)\nTomar 1 comprimido a cada 6/6 horas se dor, por até 3 dias.\n\nOrientações: evitar exceder dose máxima diária. Retornar se piora.\n`,
+          antiinflamatorio: `1) Ibuprofeno 400 mg (comprimido)\nTomar 1 comprimido a cada 8/8 horas, após alimentação, por 3 a 5 dias.\n\nObservação: contraindicado em algumas condições. Ajuste conforme o caso.\n`,
+          antibiotico: `1) Amoxicilina 500 mg (cápsula)\nTomar 1 cápsula a cada 8/8 horas por 7 dias.\n\nOrientações: completar o tratamento. Ajuste conforme protocolo e alergias.\n`,
+          livre: ``
+        };
+        document.getElementById('docBody').value = base[which] ?? '';
+        UI.setStatus('Modelo aplicado');
+      },
+      getDocTitle(type){
+        return ({
+          receita: 'RECEITUÁRIO',
+          atestado: 'ATESTADO',
+          laudo: 'LAUDO',
+          orcamento: 'ORÇAMENTO',
+          tcle: 'TERMO DE CONSENTIMENTO LIVRE E ESCLARECIDO'
+        })[type] || 'DOCUMENTO';
+      },
+      getPatient(pid){
+        return this.state.patients.find(p=> p.id===pid) || null;
+      },
+      buildDocData(){
+        const cfg = this.getCfg();
+        const pid = document.getElementById('docPatient').value || this.state.selectedPatientId;
+        const patient = this.getPatient(pid);
+        const type = document.getElementById('docType').value;
+        const subject = document.getElementById('docSubject').value.trim();
+        const docDate = document.getElementById('docDate').value || this.toISODate(new Date());
+        const body = document.getElementById('docBody').value.trim();
+
+        if(!cfg.name?.trim()) throw new Error('Configure os dados do profissional primeiro.');
+        if(!patient) throw new Error('Selecione um paciente.');
+        if(!body) throw new Error('Digite o conteúdo do documento.');
+
+        return {
+          cfg, patient, type, subject, docDate, body,
+          sigProf: Sig.get('prof'),
+          sigPat: Sig.get('pat')
+        };
+      },
+
+      /** Document pagination with repeating header/footer and intact border **/
+      previewDoc(silent=false){
+        const stage = document.getElementById('printStage');
+        try{
+          const data = this.buildDocData();
+          stage.innerHTML = ''; // clear
+
+          const pages = DocPaginator.paginate(data);
+          if(!pages.length){
+            stage.innerHTML = `<div class="mini">Nada para pré-visualizar.</div>`;
+            return;
+          }
+          pages.forEach(p=> stage.appendChild(p));
+          if(!silent) UI.setStatus('Pré-visualização montada');
+        }catch(err){
+          stage.innerHTML = `<div class="mini">Pré-visualização: ${UI.esc(err.message || String(err))}</div>`;
+          if(!silent) UI.setStatus('Ajuste os campos do documento');
+        }
+      },
+      printDoc(){
+        this.previewDoc(true);
+        const stage = document.getElementById('printStage');
+        const hasPages = stage.querySelector('.page');
+        if(!hasPages){
+          UI.setStatus('Pré-visualize antes');
+          return;
+        }
+        window.print();
+      },
+      async pdfDoc(){
+        this.previewDoc(true);
+        const stage = document.getElementById('printStage');
+        const pages = Array.from(stage.querySelectorAll('.page'));
+        if(!pages.length){ UI.setStatus('Nada para exportar'); return; }
+
+        if(!window.jspdf || !window.html2canvas){
+          UI.openModal('PDF indisponível', `
+            <div class="mini">As bibliotecas de PDF não carregaram. Verifique internet ou embuta os scripts localmente para offline total.</div>
+            <div class="hr"></div><button class="btn" onclick="UI.closeModal()">Ok</button>
+          `);
+          return;
+        }
+
+        UI.setStatus('Gerando PDF...');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation:'p', unit:'mm', format:'a4' });
+
+        for(let i=0;i<pages.length;i++){
+          const pageEl = pages[i];
+          // render at higher scale for quality
+          const canvas = await html2canvas(pageEl, { scale: 2, useCORS:true });
+          const imgData = canvas.toDataURL('image/png');
+          const imgProps = pdf.getImageProperties(imgData);
+          const pdfW = 210;
+          const pdfH = (imgProps.height * pdfW) / imgProps.width;
+          if(i>0) pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, 0, pdfW, Math.min(297, pdfH));
+        }
+        const data = this.buildDocData();
+        const fname = `${this.getDocTitle(data.type)}_${data.patient.name}_${data.docDate}.pdf`.replace(/[^\w\-\.]+/g,'_');
+        pdf.save(fname);
+        UI.setStatus('PDF salvo');
+      },
+
+      /** Backup **/
+      async exportBackup(){
+        UI.setStatus('Preparando backup...');
+        const cfg = this.getCfg();
+        const patients = await DB.all('patients');
+        const visits = await DB.all('visits');
+        const appts = await DB.all('appts');
+        const payload = {
+          axisCare: true,
+          exportedAt: new Date().toISOString(),
+          cfg,
+          sig: {
+            prof: Sig.get('prof'),
+            pat: Sig.get('pat'),
+          },
+          patients, visits, appts
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `axis-care-backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        UI.setStatus('Backup exportado');
+      },
+      async importBackup(e){
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if(!file) return;
+        const text = await file.text();
+        let data;
+        try{ data = JSON.parse(text); }catch{ UI.setStatus('JSON inválido'); return; }
+        if(!data || !data.axisCare){
+          UI.setStatus('Arquivo não reconhecido');
+          return;
+        }
+        UI.openModal('Importar backup', `
+          <div class="mini">Isso vai substituir os dados atuais (pacientes, SOAP e agenda). Deseja continuar?</div>
+          <div class="hr"></div>
+          <div class="row tight" style="justify-content:flex-end;">
+            <button class="btn secondary" onclick="UI.closeModal()">Cancelar</button>
+            <button class="btn" onclick="App._importYes()">Importar</button>
+          </div>
+        `);
+        this._pendingImport = data;
+      },
+      async _importYes(){
+        const data = this._pendingImport;
+        this._pendingImport = null;
+        UI.closeModal();
+
+        // wipe object stores by deleting & recreating DB (simple & reliable)
+        await new Promise((resolve)=>{
+          const del = indexedDB.deleteDatabase(DB.name);
+          del.onsuccess = ()=> resolve(true);
+          del.onerror = ()=> resolve(true);
+          del.onblocked = ()=> resolve(true);
+        });
+        DB.db = null;
+        await DB.open();
+
+        // restore
+        LS.set(this.cfg.key, data.cfg || this.getCfg());
+        if(data.sig?.prof) LS.set('axis_sig_prof', data.sig.prof);
+        if(data.sig?.pat) LS.set('axis_sig_pat', data.sig.pat);
+
+        for(const p of (data.patients || [])) await DB.put('patients', p);
+        for(const v of (data.visits || [])) await DB.put('visits', v);
+        for(const a of (data.appts || [])) await DB.put('appts', a);
+
+        this.loadCfgToUI();
+        await this.refreshAll();
+        Sig.init();
+        UI.setStatus('Backup importado');
+        this.go('dashboard');
+      },
+
+      resetAll(){
+        UI.openModal('Reset geral', `
+          <div class="mini">Apaga tudo: configuração, pacientes, SOAP, agenda e assinaturas. Tem certeza?</div>
+          <div class="hr"></div>
+          <div class="row tight" style="justify-content:flex-end;">
+            <button class="btn secondary" onclick="UI.closeModal()">Cancelar</button>
+            <button class="btn danger" onclick="App._resetYes()">Apagar tudo</button>
+          </div>
+        `);
+      },
+      async _resetYes(){
+        UI.closeModal();
+        // clear LS
+        localStorage.clear();
+        // delete DB
+        await new Promise((resolve)=>{
+          const del = indexedDB.deleteDatabase(DB.name);
+          del.onsuccess = ()=> resolve(true);
+          del.onerror = ()=> resolve(true);
+          del.onblocked = ()=> resolve(true);
+        });
+        DB.db = null;
+        await DB.open();
+        await this.refreshAll();
+        this.loadCfgToUI();
+        UI.setStatus('Reset concluído');
+        document.getElementById('splash').classList.remove('hidden');
+      }
+    };
+
+    /** Document paginator **/
+    const DocPaginator = {
+      paginate(data){
+        // Build pages by measuring content height in a hidden sandbox
+        const pages = [];
+        const title = App.getDocTitle(data.type);
+        const city = data.cfg.city?.trim() || '';
+        const dateStr = (()=>{
+          const dt = new Date(data.docDate + 'T12:00:00');
+          return dt.toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+        })();
+        const subject = data.subject?.trim() ? data.subject.trim() : '';
+        const patientLine = this._patientLine(data.patient);
+
+        // We split body into blocks (paragraphs/lines) to fit pages
+        const blocks = this._splitToBlocks(data.body, data.type);
+
+        // Create hidden measurer
+        const meas = document.createElement('div');
+        meas.style.position='fixed';
+        meas.style.left='-9999px';
+        meas.style.top='0';
+        meas.style.width='210mm';
+        meas.style.padding='0';
+        meas.style.background='#fff';
+        document.body.appendChild(meas);
+
+        let current = this._createPageShell({data, title, city, dateStr, subject, patientLine, pageNo:1, pageCount:1});
+        meas.appendChild(current);
+        let bodyEl = current.querySelector('.pageBody');
+
+        // available height inside body before footer/sign block etc.
+        const fit = ()=>{
+          // Calculate max body height until footer area begins.
+          // We keep footer absolute; body should not overlap footer.
+          const pageInner = current.querySelector('.pageInner');
+          const footer = current.querySelector('.pageFooter');
+          const header = current.querySelector('.pageHeader');
+          const sig = current.querySelector('.sigBlock');
+          const innerRect = pageInner.getBoundingClientRect();
+          const footerRect = footer.getBoundingClientRect();
+          const headerRect = header.getBoundingClientRect();
+          const sigRect = sig.getBoundingClientRect();
+
+          // Maximum bottom line for body: top of signature block if signature exists, else top of footer minus some padding
+          const maxBottom = Math.min(sigRect.top, footerRect.top) - 6; // px
+          const bodyTop = headerRect.bottom + 6;
+          return Math.max(20, maxBottom - bodyTop);
+        };
+
+        // Render blocks fitting into pages
+        let pageNo = 1;
+        let idx = 0;
+
+        const ensureSignaturesOnLast = ()=>{
+          // signatures already in shell; we only show them on last page later
+        };
+
+        while(idx < blocks.length){
+          const maxH = fit();
+          let chunk = '';
+          let startIdx = idx;
+
+          // Fill until overflow
+          bodyEl.innerHTML = '';
+          while(idx < blocks.length){
+            const next = blocks[idx];
+            const tentative = (chunk ? chunk + '\n\n' : '') + next;
+            bodyEl.textContent = tentative;
+            if(bodyEl.scrollHeight > maxH){
+              // overflow: keep previous chunk
+              if(!chunk){
+                // one huge block: force add it anyway by slicing
+                const sliced = this._sliceToFit(bodyEl, next, maxH);
+                chunk = sliced.fits;
+                blocks[idx] = sliced.remains;
+                bodyEl.textContent = chunk;
+                idx++; // moved one block (remains as new block)
+              }
+              break;
+            }
+            chunk = tentative;
+            idx++;
+          }
+
+          // finalize current page content
+          bodyEl.textContent = chunk;
+
+          // Prepare next page if remaining
+          if(idx < blocks.length){
+            pages.push(current);
+            meas.removeChild(current);
+            pageNo++;
+            current = this._createPageShell({data, title, city, dateStr, subject, patientLine, pageNo, pageCount:1});
+            meas.appendChild(current);
+            bodyEl = current.querySelector('.pageBody');
+          }
+        }
+
+        // push last
+        pages.push(current);
+        document.body.removeChild(meas);
+
+        // Update page counts and signature placement (only last page has signatures)
+        const total = pages.length;
+        pages.forEach((p, i)=>{
+          p.querySelector('.footRight').textContent = `Pág. ${i+1} de ${total}`;
+          const sig = p.querySelector('.sigBlock');
+          if(i !== total-1){
+            sig.style.display = 'none';
+          }else{
+            // inject images if present
+            const profImg = p.querySelector('[data-sig="prof"]');
+            const patImg  = p.querySelector('[data-sig="pat"]');
+            if(data.sigProf){
+              profImg.innerHTML = `<img alt="assinatura profissional" src="${data.sigProf}">`;
+            }else{
+              profImg.innerHTML = '';
+            }
+            if(data.sigPat){
+              patImg.innerHTML = `<img alt="assinatura paciente" src="${data.sigPat}">`;
+            }else{
+              patImg.innerHTML = '';
+            }
+          }
+        });
+
+        return pages;
+      },
+
+      _patientLine(p){
+        const parts = [];
+        parts.push(`<b>Paciente:</b> ${UI.esc(p.name || '')}`);
+        if(p.dob) parts.push(`<b>Nasc:</b> ${UI.esc(p.dob)}`);
+        if(p.doc) parts.push(`<b>Doc:</b> ${UI.esc(p.doc)}`);
+        return parts.join(' &nbsp; • &nbsp; ');
+      },
+
+      _splitToBlocks(text, type){
+        const t = String(text||'').trim();
+        if(!t) return [];
+        // Keep paragraphs and list-like lines grouped
+        const paras = t.split(/\n{2,}/).map(x=> x.trim()).filter(Boolean);
+
+        // For recipe, preserve line breaks
+        if(type === 'receita'){
+          return paras.map(p=> p.replace(/\n/g,'\n'));
+        }
+        return paras;
+      },
+
+      _sliceToFit(bodyEl, block, maxH){
+        // crude but reliable: binary search by characters
+        const s = String(block||'');
+        let lo = 1, hi = s.length;
+        let best = 1;
+
+        while(lo <= hi){
+          const mid = Math.floor((lo+hi)/2);
+          bodyEl.textContent = s.slice(0, mid);
+          if(bodyEl.scrollHeight <= maxH){
+            best = mid;
+            lo = mid + 1;
+          }else{
+            hi = mid - 1;
+          }
+        }
+        const fits = s.slice(0, best).trimEnd();
+        const remains = s.slice(best).trimStart();
+        return { fits, remains };
+      },
+
+      _createPageShell({data, title, city, dateStr, subject, patientLine, pageNo, pageCount}){
+        const c = data.cfg;
+        const profLine1 = `${UI.esc(c.name || '')}`;
+        const profLine2 = `${UI.esc([c.reg, c.spec].filter(Boolean).join(' • '))}`;
+        const profLine3 = `${UI.esc(c.contact || '')}`;
+        const addr = UI.esc(c.addr || '');
+
+        const metaCity = city ? `${UI.esc(city)}` : '';
+        const metaDate = `${UI.esc(dateStr)}`;
+        const metaSub = subject ? `<div><span class="mini">Assunto:</span> ${UI.esc(subject)}</div>` : '';
+
+        const page = document.createElement('div');
+        page.className = 'page';
+        page.innerHTML = `
+          <div class="pageInner">
+            <div class="pageHeader">
+              <div class="headLeft">
+                <div class="docLogo">A</div>
+                <div class="profBlock">
+                  <div style="font-weight:800;">${profLine1}</div>
+                  <div class="mut">${profLine2}</div>
+                  ${c.contact ? `<div class="mut">${profLine3}</div>` : ''}
+                </div>
+              </div>
+
+              <div class="docMeta">
+                <div class="docTitle">${UI.esc(title)}</div>
+                <div>${metaCity}</div>
+                <div>${metaDate}</div>
+                ${metaSub}
+              </div>
+            </div>
+
+            <div class="patientLine">${patientLine}</div>
+
+            <div class="pageBody" aria-label="conteúdo"></div>
+
+            <div class="sigBlock">
+              <div class="sigBox">
+                <div class="sigImg" data-sig="prof"></div>
+                <div class="sigLabel">
+                  <b>Assinatura do profissional</b><br>
+                  ${UI.esc(c.name || '')}<br>
+                  ${UI.esc(c.reg || '')}
+                </div>
+              </div>
+
+              <div class="sigBox">
+                <div class="sigImg" data-sig="pat"></div>
+                <div class="sigLabel">
+                  <b>Assinatura do paciente (opcional)</b><br>
+                  ${UI.esc(data.patient.name || '')}
+                </div>
+              </div>
+            </div>
+
+            <div class="pageFooter">
+              <div class="footLeft">${addr}</div>
+              <div class="footRight">Pág. ${pageNo} de ${pageCount}</div>
+            </div>
+          </div>
+        `;
+        return page;
+      }
+    };
+
+    // Wire up doc type toggles on load
+    document.addEventListener('DOMContentLoaded', async ()=>{
+      await App.init();
+    });
+  </script>
+</body>
+</html>
